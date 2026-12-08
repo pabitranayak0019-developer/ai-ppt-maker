@@ -1,0 +1,13 @@
+{
+  "name": "ai-ppt-maker",
+  "version": "1.0.0",
+  "description": "AI-Powered PowerPoint Generator using Google Gemini and PptxGenJS",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "npx serve ."
+  },
+  "dependencies": {
+    "@google/genai": "^0.1.1"
+  }
+}

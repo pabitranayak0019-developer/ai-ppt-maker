@@ -1,0 +1,23 @@
+@media (max-width: 991.98px) {
+  .editor-workspace {
+    height: auto;
+  }
+  .slide-sidebar {
+    max-height: 220px;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .properties-sidebar {
+    border-left: none !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .display-4 {
+    font-size: 2rem;
+  }
+  .slide-canvas-16-9 {
+    padding: 4%;
+  }
+}
