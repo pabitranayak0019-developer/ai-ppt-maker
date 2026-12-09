@@ -1,6 +1,13 @@
 const PDFExporter = {
   async exportToPdf(state) {
-    const { jsPDF } = window.jspdf;
+    const { jsPDF } = window.jspdf || {};
+    if (!jsPDF) {
+      throw new Error('jsPDF library failed to load.');
+    }
+    if (typeof html2canvas !== 'function') {
+      throw new Error('html2canvas library failed to load.');
+    }
+
     const pdf = new jsPDF({
       orientation: 'landscape',
       unit: 'px',
@@ -33,7 +40,7 @@ const PDFExporter = {
         const canvas = await html2canvas(slideEl, {
           scale: 1.5,
           useCORS: true,
-          backgroundColor: null
+          backgroundColor: '#0f172a'
         });
 
         const imgData = canvas.toDataURL('image/jpeg', 0.92);
@@ -41,11 +48,13 @@ const PDFExporter = {
         pdf.addImage(imgData, 'JPEG', 0, 0, 1280, 720);
       }
 
-      const filename = `${state.deckTitle.replace(/[^a-z0-9]/gi, '_')}.pdf`;
-      pdf.save(filename);
+      const safeName = (state.deckTitle || 'presentation').replace(/[^a-z0-9]/gi, '_');
+      pdf.save(`${safeName}.pdf`);
     } finally {
       state.currentIndex = originalIndex;
-      document.body.removeChild(tempContainer);
+      if (tempContainer.parentNode) {
+        tempContainer.parentNode.removeChild(tempContainer);
+      }
     }
   }
 };
