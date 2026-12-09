@@ -15,129 +15,118 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const FIXED_TOKEN = 'AQ.Ab8RN6JTFgtlvbOEBe14qpbiyZqJZJdqXmvhI0xUlUkzD6HuTQ';
   const apiKey = (
     process.env.GEMINI_API_KEY ||
     req.body?.clientApiKey ||
-    'AQ.Ab8RN6JxPfEtrOsfGqn9JUzXhYUhe9YT1BREQCZiccY-B-jOww'
+    FIXED_TOKEN
   ).trim();
 
-  if (!apiKey) {
-    return res.status(401).json({ error: 'Gemini API key is missing.' });
-  }
-
-  const interactionsEndpoint = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-  const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
+  const systemInstruction =
+    req.body?.systemInstruction || 'You are an expert presentation designer. Return valid JSON only.';
+  const prompt = req.body?.prompt || '';
+  const modelsToTry = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite'];
 
   try {
-    let lastErrorMessage = 'Gemini Interactions API is currently busy.';
-    let lastStatus = 503;
+    let lastStatus = 401;
+    let lastErrorMessage = 'Authentication failed for provided token.';
 
     for (const modelName of modelsToTry) {
-      const payload = {
-        model: modelName,
-        system_instruction: req.body?.systemInstruction || 'You are an expert presentation designer.',
-        input: req.body?.prompt || '',
-        store: false,
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json'
+      // Try Interactions API first with AQ token
+      const interactionAttempt = await callEndpointWithAuth(
+        'https://generativelanguage.googleapis.com/v1beta/interactions',
+        apiKey,
+        {
+          model: modelName,
+          system_instruction: systemInstruction,
+          input: prompt,
+          store: false,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json'
+          }
         }
-      };
+      );
 
-      const attempt = await callInteractionWithRetry(interactionsEndpoint, apiKey, payload, 2);
-
-      if (attempt.ok) {
-        const rawText = extractInteractionText(attempt.data);
-        return res.status(200).json({
-          result: rawText,
-          modelUsed: modelName,
-          interactionId: attempt.data?.id || null
-        });
+      if (interactionAttempt.ok) {
+        const extracted = extractText(interactionAttempt.data);
+        if (extracted && extracted !== '{}') {
+          return res.status(200).json({ result: extracted, modelUsed: modelName });
+        }
       }
 
-      lastStatus = attempt.status;
-      lastErrorMessage = attempt.message;
+      // Try standard generateContent endpoint
+      const genAttempt = await callEndpointWithAuth(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`,
+        apiKey,
+        {
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.7,
+            responseMimeType: 'application/json'
+          }
+        }
+      );
 
-      const isOverload =
-        attempt.status === 429 ||
-        attempt.status === 503 ||
-        /high demand|overloaded|unavailable|quota|capacity/i.test(attempt.message);
-
-      if (!isOverload) {
-        break;
+      if (genAttempt.ok) {
+        const extracted = extractText(genAttempt.data);
+        if (extracted && extracted !== '{}') {
+          return res.status(200).json({ result: extracted, modelUsed: modelName });
+        }
       }
+
+      lastStatus = genAttempt.status || interactionAttempt.status;
+      lastErrorMessage = genAttempt.message || interactionAttempt.message;
     }
 
     return res.status(lastStatus).json({ error: lastErrorMessage });
   } catch (error) {
     return res.status(500).json({
-      error: error?.message || 'Failed to reach Gemini Interactions API.'
+      error: error?.message || 'Failed to reach API.'
     });
   }
 }
 
-async function callInteractionWithRetry(endpoint, apiKey, payload, maxRetries = 2) {
-  let lastStatus = 500;
-  let lastMessage = 'Request failed';
+async function callEndpointWithAuth(endpoint, token, payload) {
+  const headerModes = token.startsWith('AQ.')
+    ? [
+        { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        { 'Content-Type': 'application/json', 'x-goog-api-key': token }
+      ]
+    : [
+        { 'Content-Type': 'application/json', 'x-goog-api-key': token },
+        { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+      ];
 
-  for (let retry = 0; retry <= maxRetries; retry++) {
-    let response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-      body: JSON.stringify(payload)
-    });
+  let lastStatus = 401;
+  let lastMessage = 'Invalid authentication credentials.';
 
-    let data = await response.json().catch(() => ({}));
-
-    if (
-      !response.ok &&
-      apiKey.startsWith('AQ.') &&
-      (response.status === 400 || response.status === 401 || response.status === 403)
-    ) {
-      const bearerRes = await fetch(endpoint, {
+  for (const headers of headerModes) {
+    try {
+      const response = await fetch(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
+        headers,
         body: JSON.stringify(payload)
       });
-      response = bearerRes;
-      data = await bearerRes.json().catch(() => ({}));
+      const data = await response.json().catch(() => ({}));
+      if (response.ok) {
+        return { ok: true, status: 200, data };
+      }
+      lastStatus = response.status;
+      lastMessage = data?.error?.message || `HTTP ${response.status}`;
+    } catch (err) {
+      lastStatus = 500;
+      lastMessage = err?.message || 'Network error';
     }
-
-    if (response.ok) {
-      return { ok: true, status: 200, data };
-    }
-
-    lastStatus = response.status;
-    lastMessage = data?.error?.message || `Interactions API Error (HTTP ${response.status})`;
-
-    const shouldRetry =
-      retry < maxRetries &&
-      (response.status === 429 ||
-        response.status === 500 ||
-        response.status === 502 ||
-        response.status === 503 ||
-        response.status === 504 ||
-        /high demand|overloaded|unavailable/i.test(lastMessage));
-
-    if (!shouldRetry) {
-      break;
-    }
-
-    await new Promise(resolve => setTimeout(resolve, 1200 * (retry + 1)));
   }
 
   return { ok: false, status: lastStatus, message: lastMessage };
 }
 
-function extractInteractionText(data) {
+function extractText(data) {
   if (typeof data?.output_text === 'string' && data.output_text.trim()) {
-    return data.output_text;
+    return data.output_text.trim();
   }
 
   const items = Array.isArray(data?.steps)
@@ -149,12 +138,18 @@ function extractInteractionText(data) {
   for (let i = items.length - 1; i >= 0; i--) {
     const item = items[i];
     if (typeof item?.text === 'string' && item.text.trim()) {
-      return item.text;
+      return item.text.trim();
     }
     if (Array.isArray(item?.content)) {
-      const textPart = item.content.find(c => typeof c?.text === 'string' && c.text.trim());
-      if (textPart) return textPart.text;
+      const part = item.content.find((c) => typeof c?.text === 'string' && c.text.trim());
+      if (part) return part.text.trim();
     }
+  }
+
+  const parts = data?.candidates?.[0]?.content?.parts;
+  if (Array.isArray(parts)) {
+    const combined = parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('').trim();
+    if (combined) return combined;
   }
 
   return '{}';
