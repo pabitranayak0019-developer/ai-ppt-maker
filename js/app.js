@@ -16,6 +16,7 @@ function showView(viewName) {
 
 function setLoading(isLoading, title = 'Generating with Gemini AI...', subtitle = 'Crafting slides, visuals, and speaker notes') {
   const overlay = document.getElementById('loadingOverlay');
+  if (!overlay) return;
   document.getElementById('loadingTitle').textContent = title;
   document.getElementById('loadingSubtitle').textContent = subtitle;
   overlay.classList.toggle('d-none', !isLoading);
@@ -23,6 +24,7 @@ function setLoading(isLoading, title = 'Generating with Gemini AI...', subtitle 
 
 function showToast(message, type = 'primary') {
   const container = document.getElementById('toastContainer');
+  if (!container) return;
   const toastEl = document.createElement('div');
   toastEl.className = `toast align-items-center text-bg-${type} border-0 show mb-2`;
   toastEl.innerHTML = `
@@ -48,6 +50,8 @@ function applyProfessionalTemplate(themeId = DEFAULT_PROFESSIONAL_TEMPLATE_ID) {
 function populateThemeSelectors() {
   const creatorSel = document.getElementById('creatorThemeSelect');
   const editorSel = document.getElementById('editorThemeSelect');
+  if (!creatorSel || !editorSel) return;
+
   creatorSel.innerHTML = '';
   editorSel.innerHTML = '';
 
@@ -64,6 +68,7 @@ function populateThemeSelectors() {
 
 function renderThemeGallery(filter) {
   const gallery = document.getElementById('themeGalleryGrid');
+  if (!gallery) return;
   gallery.innerHTML = '';
 
   const filtered = filter === 'all' ? PPT_THEMES : PPT_THEMES.filter(t => t.category === filter);
@@ -96,6 +101,7 @@ function renderThemeGallery(filter) {
 
 function renderDashboard() {
   const container = document.getElementById('recentDecksContainer');
+  if (!container) return;
   const saved = JSON.parse(localStorage.getItem('SLIDEFORGE_DECKS') || '[]');
 
   if (!saved.length) {
@@ -148,8 +154,7 @@ function renderDashboard() {
 async function runStartupApiCheck() {
   const result = await AIService.checkApiConnection();
   if (!result.ok) {
-    console.warn('Startup Gemini API check failed: - app.js:151', result.message);
-    showToast(`Gemini API notice: ${result.message}`, 'warning');
+    console.info('Startup engine status: - app.js:157', result.message);
   }
 }
 
@@ -209,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
       list.innerHTML = cachedOutline.map(item => `<li class="mb-1">${SlideEditor.escapeHtml(item)}</li>`).join('');
       document.getElementById('outlinePreviewBox').classList.remove('d-none');
     } catch (err) {
-      console.error('Outline generation error: - app.js:212', err);
+      console.error('Outline generation error: - app.js:217', err);
       showToast(err.message, 'danger');
     } finally {
       setLoading(false);
@@ -241,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast('Presentation generated with template and topic visuals!', 'success');
       showView('editor');
     } catch (err) {
-      console.error('Presentation generation error: - app.js:244', err);
+      console.error('Presentation generation error: - app.js:249', err);
       showToast(err.message, 'danger');
     } finally {
       setLoading(false);
@@ -297,10 +302,11 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   document.getElementById('slideImageUrlInput').oninput = (e) => {
+    const val = e.target.value.trim();
     const s = SlideEditor.getCurrentSlide();
-    s.imageUrl = e.target.value.trim();
+    s.imageUrl = val;
     if (s.imageUrl && s.layout !== 'image-right') s.layout = 'image-right';
-    SlideEditor.renderAll();
+    SlideEditor.renderCanvas(document.getElementById('liveSlideCanvas'), s, true);
   };
 
   document.getElementById('slideImageUpload').onchange = (e) => {
@@ -367,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
       SlideEditor.renderAll();
       showToast(`Slide ${mode} complete!`, 'success');
     } catch (err) {
-      console.error('AI transform error: - app.js:370', err);
+      console.error('AI transform error: - app.js:376', err);
       showToast(err.message, 'danger');
     } finally {
       setLoading(false);
@@ -385,7 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
       await PPTGenerator.buildAndDownload(SlideEditor.state);
       showToast('PowerPoint (.pptx) downloaded!', 'success');
     } catch (err) {
-      console.error('PPTX export error: - app.js:388', err);
+      console.error('PPTX export error: - app.js:394', err);
       showToast('PPTX Export failed: ' + err.message, 'danger');
     } finally {
       setLoading(false);
@@ -398,7 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
       await PDFExporter.exportToPdf(SlideEditor.state);
       showToast('PDF downloaded!', 'success');
     } catch (err) {
-      console.error('PDF export error: - app.js:401', err);
+      console.error('PDF export error: - app.js:407', err);
       showToast('PDF Export failed: ' + err.message, 'danger');
     } finally {
       setLoading(false);
