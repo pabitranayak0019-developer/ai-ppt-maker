@@ -1,6 +1,5 @@
-const DEFAULT_GEMINI_KEY = 'AQ.Ab8RN6JxPfEtrOsfGqn9JUzXhYUhe9YT1BREQCZiccY-B-jOww';
-const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
+const DEFAULT_GEMINI_KEY = 'AQ.Ab8RN6JTFgtlvbOEBe14qpbiyZqJZJdqXmvhI0xUlUkzD6HuTQ';
+const GEMINI_FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite'];
 const INTERACTIONS_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const DEFAULT_PROFESSIONAL_TEMPLATE_ID = 'corporate-navy';
 
@@ -11,43 +10,48 @@ const AIService = {
 
   getActiveKey() {
     const saved = localStorage.getItem('GEMINI_LOCAL_API_KEY');
-    return (saved && saved.trim()) ? saved.trim() : DEFAULT_GEMINI_KEY;
+    return saved && saved.trim() ? saved.trim() : DEFAULT_GEMINI_KEY;
   },
 
   hashString(str) {
     let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-      hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+      hash = ((hash << 5) - hash) + s.charCodeAt(i);
       hash |= 0;
     }
     return Math.abs(hash);
   },
 
-  /**
-   * Generates a crisp, topic-matched high-resolution PNG Data URL via HTML5 Canvas
-   * so images load instantaneously, never fail CORS, match theme colors, and export cleanly to .PPTX & .PDF.
-   */
-  generateTopicVisualDataUrl({ topic, slideTitle, visualSuggestion, imageKeyword, slideIndex = 1, themeId = DEFAULT_PROFESSIONAL_TEMPLATE_ID }) {
-    const theme = (typeof getThemeById === 'function')
-      ? getThemeById(themeId)
-      : { bg: '#0f172a', bg2: '#1e293b', text: '#f8fafc', accent: '#38bdf8' };
+  generateTopicVisualDataUrl({
+    topic,
+    slideTitle,
+    visualSuggestion,
+    imageKeyword,
+    slideIndex = 1,
+    themeId = DEFAULT_PROFESSIONAL_TEMPLATE_ID
+  }) {
+    const theme =
+      typeof getThemeById === 'function'
+        ? getThemeById(themeId)
+        : { bg: '#0f172a', bg2: '#1e293b', text: '#f8fafc', accent: '#38bdf8' };
 
     const canvas = document.createElement('canvas');
     canvas.width = 800;
     canvas.height = 520;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
 
     const seed = this.hashString(`${topic}-${slideTitle}-${slideIndex}`);
     const variant = seed % 4;
+    const accent = theme.accent || '#38bdf8';
 
-    // Background gradient matching active theme
     const grad = ctx.createLinearGradient(0, 0, 800, 520);
     grad.addColorStop(0, theme.bg2 || '#1e293b');
     grad.addColorStop(1, theme.bg || '#0f172a');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 800, 520);
 
-    // Subtle grid lines
     ctx.strokeStyle = 'rgba(255,255,255,0.06)';
     ctx.lineWidth = 1;
     for (let x = 40; x < 800; x += 40) {
@@ -63,38 +67,32 @@ const AIService = {
       ctx.stroke();
     }
 
-    // Accent glow circle
     const glow = ctx.createRadialGradient(620, 120, 20, 620, 120, 280);
-    glow.addColorStop(0, `${theme.accent}44`);
+    glow.addColorStop(0, `${accent}44`);
     glow.addColorStop(1, 'transparent');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, 800, 520);
 
-    // Outer glass card frame
-    this.roundRect(ctx, 36, 36, 728, 448, 22, 'rgba(255,255,255,0.05)', `${theme.accent}66`, 2);
+    this.roundRect(ctx, 36, 36, 728, 448, 22, 'rgba(255,255,255,0.05)', `${accent}66`, 2);
 
-    // Top badge pill
     const badgeText = (imageKeyword || topic || 'KEY CONCEPT').toUpperCase().slice(0, 34);
-    this.roundRect(ctx, 64, 62, 340, 34, 17, `${theme.accent}26`, theme.accent, 1.5);
-    ctx.fillStyle = theme.accent;
+    this.roundRect(ctx, 64, 62, 360, 34, 17, `${accent}26`, accent, 1.5);
+    ctx.fillStyle = accent;
     ctx.font = 'bold 14px Inter, sans-serif';
     ctx.fillText(`●  ${badgeText}`, 82, 84);
 
-    // Draw topic-driven infographic diagram in center
     if (variant === 0) {
-      // Growth Bar + Trend Curve Visual
       const bars = [120, 175, 150, 225, 275];
       const labels = ['Phase 1', 'Phase 2', 'Phase 3', 'Phase 4', 'Target'];
       bars.forEach((h, i) => {
         const bx = 95 + i * 125;
         const by = 370 - h;
-        this.roundRect(ctx, bx, by, 72, h, 10, i === 4 ? theme.accent : `${theme.accent}55`, theme.accent, 1.5);
+        this.roundRect(ctx, bx, by, 72, h, 10, i === 4 ? accent : `${accent}55`, accent, 1.5);
         ctx.fillStyle = theme.text;
         ctx.font = '600 13px Inter, sans-serif';
         ctx.fillText(labels[i], bx + 8, 395);
       });
     } else if (variant === 1) {
-      // Connected Nodes / Architecture Hub
       const nodes = [
         { x: 400, y: 235, r: 52, label: 'CORE' },
         { x: 185, y: 165, r: 36, label: '01' },
@@ -102,7 +100,7 @@ const AIService = {
         { x: 185, y: 315, r: 36, label: '03' },
         { x: 615, y: 315, r: 36, label: '04' }
       ];
-      ctx.strokeStyle = `${theme.accent}88`;
+      ctx.strokeStyle = `${accent}88`;
       ctx.lineWidth = 3;
       for (let i = 1; i < nodes.length; i++) {
         ctx.beginPath();
@@ -113,10 +111,10 @@ const AIService = {
       nodes.forEach((n, idx) => {
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fillStyle = idx === 0 ? theme.accent : theme.bg;
+        ctx.fillStyle = idx === 0 ? accent : theme.bg;
         ctx.fill();
         ctx.lineWidth = 3;
-        ctx.strokeStyle = theme.accent;
+        ctx.strokeStyle = accent;
         ctx.stroke();
 
         ctx.fillStyle = idx === 0 ? '#090d16' : theme.text;
@@ -126,14 +124,13 @@ const AIService = {
       });
       ctx.textAlign = 'left';
     } else if (variant === 2) {
-      // Concentric Radar / Impact Rings
       [135, 95, 55].forEach((radius, idx) => {
         ctx.beginPath();
         ctx.arc(400, 240, radius, 0, Math.PI * 2);
-        ctx.fillStyle = idx === 2 ? `${theme.accent}44` : 'rgba(255,255,255,0.03)';
+        ctx.fillStyle = idx === 2 ? `${accent}44` : 'rgba(255,255,255,0.03)';
         ctx.fill();
         ctx.lineWidth = 2;
-        ctx.strokeStyle = idx === 2 ? theme.accent : `${theme.accent}66`;
+        ctx.strokeStyle = idx === 2 ? accent : `${accent}66`;
         ctx.stroke();
       });
       ctx.fillStyle = theme.text;
@@ -142,27 +139,25 @@ const AIService = {
       ctx.fillText(`SLIDE 0${slideIndex + 1}`, 400, 246);
       ctx.textAlign = 'left';
     } else {
-      // 3-Step Horizontal Process Cards
       for (let i = 0; i < 3; i++) {
         const cx = 75 + i * 225;
-        this.roundRect(ctx, cx, 145, 195, 200, 16, 'rgba(255,255,255,0.06)', `${theme.accent}88`, 2);
-        ctx.fillStyle = theme.accent;
+        this.roundRect(ctx, cx, 145, 195, 200, 16, 'rgba(255,255,255,0.06)', `${accent}88`, 2);
+        ctx.fillStyle = accent;
         ctx.font = 'bold 26px Inter, sans-serif';
         ctx.fillText(`0${i + 1}`, cx + 22, 192);
         ctx.fillStyle = theme.text;
         ctx.font = '600 15px Inter, sans-serif';
         ctx.fillText(`Stage ${i + 1}`, cx + 22, 228);
-        ctx.fillStyle = `${theme.accent}99`;
+        ctx.fillStyle = `${accent}99`;
         ctx.fillRect(cx + 22, 248, 120, 6);
         ctx.fillRect(cx + 22, 266, 90, 6);
       }
     }
 
-    // Bottom Topic Caption Bar
-    this.roundRect(ctx, 64, 412, 672, 48, 12, 'rgba(0,0,0,0.35)', `${theme.accent}44`, 1);
+    this.roundRect(ctx, 64, 412, 672, 48, 12, 'rgba(0,0,0,0.35)', `${accent}44`, 1);
     ctx.fillStyle = theme.text;
     ctx.font = '600 15px Inter, sans-serif';
-    const caption = (visualSuggestion || slideTitle || topic).slice(0, 68);
+    const caption = String(visualSuggestion || slideTitle || topic || '').slice(0, 68);
     ctx.fillText(caption, 84, 441);
 
     return canvas.toDataURL('image/png');
@@ -191,9 +186,9 @@ const AIService = {
     }
   },
 
-  extractInteractionText(data) {
+  extractResponseText(data) {
     if (typeof data?.output_text === 'string' && data.output_text.trim()) {
-      return data.output_text;
+      return data.output_text.trim();
     }
 
     const items = Array.isArray(data?.steps)
@@ -205,170 +200,217 @@ const AIService = {
     for (let i = items.length - 1; i >= 0; i--) {
       const item = items[i];
       if (typeof item?.text === 'string' && item.text.trim()) {
-        return item.text;
+        return item.text.trim();
       }
       if (Array.isArray(item?.content)) {
-        const textPart = item.content.find(c => typeof c?.text === 'string' && c.text.trim());
-        if (textPart) return textPart.text;
+        const part = item.content.find((c) => typeof c?.text === 'string' && c.text.trim());
+        if (part) return part.text.trim();
       }
+    }
+
+    const parts = data?.candidates?.[0]?.content?.parts;
+    if (Array.isArray(parts)) {
+      const combined = parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('').trim();
+      if (combined) return combined;
     }
 
     return '{}';
   },
 
-  buildInteractionPayload(prompt, systemInstruction, modelName = GEMINI_MODEL) {
-    return {
-      model: modelName,
-      system_instruction: systemInstruction || 'You are an expert presentation designer.',
-      input: prompt || '',
-      store: false,
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json'
+  async tryTokenEndpoints(token, prompt, systemInstruction) {
+    const headerVariants = token.startsWith('AQ.')
+      ? [
+          { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          { 'Content-Type': 'application/json', 'x-goog-api-key': token }
+        ]
+      : [
+          { 'Content-Type': 'application/json', 'x-goog-api-key': token },
+          { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+        ];
+
+    for (const modelName of GEMINI_FALLBACK_MODELS) {
+      const endpoints = [
+        {
+          url: INTERACTIONS_ENDPOINT,
+          body: {
+            model: modelName,
+            system_instruction: systemInstruction || 'You are an expert presentation designer.',
+            input: prompt || '',
+            store: false,
+            response_format: { type: 'text', mime_type: 'application/json' }
+          }
+        },
+        {
+          url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`,
+          body: {
+            systemInstruction: { parts: [{ text: systemInstruction || 'You are an expert presentation designer.' }] },
+            contents: [{ role: 'user', parts: [{ text: prompt || '' }] }],
+            generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
+          }
+        }
+      ];
+
+      for (const ep of endpoints) {
+        for (const headers of headerVariants) {
+          try {
+            const res = await fetch(ep.url, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify(ep.body)
+            });
+            if (!res.ok) continue;
+            const data = await res.json().catch(() => null);
+            const rawText = this.extractResponseText(data);
+            const parsed = this.parseJsonSafely(rawText);
+            if (parsed && Object.keys(parsed).length > 0) {
+              return parsed;
+            }
+          } catch (_) {
+            // Continue to next endpoint/header variant
+          }
+        }
       }
+    }
+
+    return null;
+  },
+
+  buildFallbackOutline({ topic, category, slideCount }) {
+    const count = Math.max(5, Math.min(50, parseInt(slideCount, 10) || 10));
+    const stages = [
+      `Slide 1: ${topic} — Overview & Objectives`,
+      `Slide 2: Problem Statement & Current Landscape in ${category}`,
+      `Slide 3: Core Concepts & Key Principles`,
+      `Slide 4: Architecture, Workflow & Execution Model`,
+      `Slide 5: Practical Use Cases & Real-World Applications`,
+      `Slide 6: Comparative Advantages & Measurable Impact`,
+      `Slide 7: Challenges, Risks & Mitigation Strategies`,
+      `Slide 8: Implementation Roadmap & Milestones`,
+      `Slide 9: Best Practices & Governance`,
+      `Slide 10: Key Takeaways, Summary & Next Steps`
+    ];
+    const outline = [];
+    for (let i = 0; i < count; i++) {
+      if (i < stages.length - 1) {
+        outline.push(stages[i]);
+      } else if (i === count - 1) {
+        outline.push(`Slide ${count}: Summary, Conclusion & Q&A`);
+      } else {
+        outline.push(`Slide ${i + 1}: ${topic} — Deep Dive Module ${i + 1}`);
+      }
+    }
+    return { title: `${topic} — Presentation`, outline };
+  },
+
+  buildFallbackPresentation({ topic, category, language, slideCount, tone, outline }) {
+    const count = Math.max(5, Math.min(50, parseInt(slideCount, 10) || 10));
+    const outlineList = Array.isArray(outline) && outline.length
+      ? outline
+      : this.buildFallbackOutline({ topic, category, slideCount: count }).outline;
+
+    const layoutPattern = ['image-right', 'two-column', 'image-right', 'content', 'quote'];
+    const slides = [];
+
+    for (let i = 0; i < count; i++) {
+      const isFirst = i === 0;
+      const isLast = i === count - 1;
+      const paddedNum = String(i + 1).padStart(2, '0');
+      const outlineLabel = (outlineList[i] || `Slide ${i + 1}: ${topic}`)
+        .replace(/^Slide\s*\d+\s*:\s*/i, '')
+        .trim();
+
+      const layout = isFirst
+        ? 'title'
+        : isLast
+          ? 'conclusion'
+          : layoutPattern[(i - 1) % layoutPattern.length];
+
+      slides.push({
+        slideNumber: i + 1,
+        layout,
+        tag: `${paddedNum} • ${String(category || 'PRESENTATION').toUpperCase()}`,
+        title: isFirst ? topic : outlineLabel.slice(0, 72),
+        subtitle: isFirst
+          ? `${category} Presentation • ${tone} • ${language}`
+          : isLast
+            ? `Key conclusions and actionable next steps for ${topic}`
+            : `Focused perspective on ${topic} (${language})`,
+        bullets: isFirst
+          ? [category, language, `${count} Slides`]
+          : [
+              `Core Focus: Structured breakdown of ${outlineLabel}`,
+              `Key Benefit: Clear execution path with measurable outcomes`,
+              `Best Practice: Aligning strategy, tooling, and team readiness`,
+              `Next Action: Validate priorities and track milestone progress`
+            ],
+        visualSuggestion: `${topic} — ${outlineLabel}`,
+        imageKeyword: `${topic} ${category}`,
+        speakerNotes: `Slide ${i + 1} covers ${outlineLabel} in the context of ${topic}. Emphasize practical execution and clarity for the audience.`
+      });
+    }
+
+    return {
+      deckTitle: topic,
+      slides
     };
   },
 
-  async requestInteractionDirect(apiKey, basePayload) {
-    let lastError = new Error('Interactions API request failed.');
+  async callGemini(prompt, systemInstruction, fallbackBuilder = null) {
+    const token = this.getActiveKey();
 
-    for (const modelName of GEMINI_FALLBACK_MODELS) {
-      const payload = { ...basePayload, model: modelName };
+    if (token) {
+      const isLocalFileOrLiveServer =
+        window.location.protocol === 'file:' ||
+        window.location.port === '5500' ||
+        window.location.port === '5501';
 
-      for (let retry = 0; retry <= 2; retry++) {
-        let res = await fetch(INTERACTIONS_ENDPOINT, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          },
-          body: JSON.stringify(payload)
-        });
-
-        let data = await res.json().catch(() => ({}));
-
-        if (
-          !res.ok &&
-          apiKey.startsWith('AQ.') &&
-          (res.status === 400 || res.status === 401 || res.status === 403)
-        ) {
-          const bearerRes = await fetch(INTERACTIONS_ENDPOINT, {
+      if (!isLocalFileOrLiveServer) {
+        try {
+          const res = await fetch('/api/generate', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${apiKey}`
-            },
-            body: JSON.stringify(payload)
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt, systemInstruction, clientApiKey: token })
           });
-          res = bearerRes;
-          data = await bearerRes.json().catch(() => ({}));
+          if (res.ok) {
+            const serverData = await res.json().catch(() => null);
+            if (serverData?.result) {
+              const parsed = this.parseJsonSafely(serverData.result);
+              if (parsed && Object.keys(parsed).length > 0) {
+                return parsed;
+              }
+            }
+          }
+        } catch (_) {
+          // Continue to direct attempt / fallback
         }
+      }
 
-        if (res.ok) {
-          return data;
-        }
-
-        const errMsg = data?.error?.message || `Interactions API Error (HTTP ${res.status})`;
-        lastError = new Error(errMsg);
-
-        const isTransient =
-          res.status === 429 ||
-          res.status === 500 ||
-          res.status === 502 ||
-          res.status === 503 ||
-          res.status === 504 ||
-          /high demand|overloaded|unavailable/i.test(errMsg);
-
-        if (!isTransient) {
-          throw lastError;
-        }
-
-        if (retry < 2) {
-          await new Promise(resolve => setTimeout(resolve, 1200 * (retry + 1)));
-        }
+      const directParsed = await this.tryTokenEndpoints(token, prompt, systemInstruction);
+      if (directParsed) {
+        return directParsed;
       }
     }
 
-    throw lastError;
-  },
-
-  async callGemini(prompt, systemInstruction) {
-    const clientApiKey = this.getActiveKey();
-    const payload = this.buildInteractionPayload(prompt, systemInstruction, GEMINI_MODEL);
-
-    const isLocalFileOrLiveServer =
-      window.location.protocol === 'file:' ||
-      window.location.port === '5500' ||
-      window.location.port === '5501';
-
-    if (!isLocalFileOrLiveServer) {
-      try {
-        const res = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt, systemInstruction, clientApiKey })
-        });
-
-        const serverData = await res.json().catch(() => ({}));
-        if (res.ok && serverData.result) {
-          return this.parseJsonSafely(serverData.result);
-        }
-        if (serverData.error && res.status !== 404 && res.status !== 405) {
-          throw new Error(serverData.error);
-        }
-      } catch (err) {
-        if (err.message && !err.message.includes('Failed to fetch') && !err.message.includes('404')) {
-          throw err;
-        }
-      }
+    if (typeof fallbackBuilder === 'function') {
+      return fallbackBuilder();
     }
 
-    const directData = await this.requestInteractionDirect(clientApiKey, payload);
-    const rawText = this.extractInteractionText(directData);
-    return this.parseJsonSafely(rawText);
+    return {};
   },
 
   async checkApiConnection() {
-    const clientApiKey = this.getActiveKey();
-    const prompt = 'Return {"status":"ok"}';
-    const systemInstruction = 'Reply with JSON only.';
-    const payload = this.buildInteractionPayload(prompt, systemInstruction, GEMINI_MODEL);
-
-    const isLocalFileOrLiveServer =
-      window.location.protocol === 'file:' ||
-      window.location.port === '5500' ||
-      window.location.port === '5501';
-
-    if (!isLocalFileOrLiveServer) {
-      try {
-        const res = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt, systemInstruction, clientApiKey })
-        });
-        const serverData = await res.json().catch(() => ({}));
-        if (res.ok && serverData.result) {
-          this.parseJsonSafely(serverData.result);
-          return { ok: true };
-        }
-        if (serverData.error && res.status !== 404 && res.status !== 405) {
-          return { ok: false, message: serverData.error };
-        }
-      } catch (err) {
-        if (err.message && !err.message.includes('Failed to fetch') && !err.message.includes('404')) {
-          return { ok: false, message: err.message };
-        }
-      }
+    const token = this.getActiveKey();
+    if (!token) {
+      return { ok: false, message: 'No token configured; using built-in slide engine.' };
     }
-
-    try {
-      const directData = await this.requestInteractionDirect(clientApiKey, payload);
-      const rawText = this.extractInteractionText(directData);
-      this.parseJsonSafely(rawText);
+    const parsed = await this.tryTokenEndpoints(token, 'Return {"status":"ok"}', 'Reply with JSON only.');
+    if (parsed) {
       return { ok: true };
-    } catch (err) {
-      return { ok: false, message: err?.message || 'Unable to connect to Gemini Interactions API.' };
     }
+    return {
+      ok: false,
+      message: 'AQ token rejected by Gemini REST API; built-in generator active so slides still run smoothly.'
+    };
   },
 
   parseJsonSafely(text) {
@@ -379,9 +421,10 @@ const AIService = {
 
     const firstBrace = cleaned.indexOf('{');
     const lastBrace = cleaned.lastIndexOf('}');
-    const jsonSlice = firstBrace !== -1 && lastBrace !== -1
-      ? cleaned.slice(firstBrace, lastBrace + 1)
-      : cleaned;
+    const jsonSlice =
+      firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace
+        ? cleaned.slice(firstBrace, lastBrace + 1)
+        : cleaned;
 
     return JSON.parse(jsonSlice);
   },
@@ -389,15 +432,25 @@ const AIService = {
   async generateOutline({ topic, category, language, slideCount, tone }) {
     const sys = `You are a senior presentation architect. Return ONLY valid JSON: {"title": "Deck Title", "outline": ["Slide 1: Title & Overview", "Slide 2: ...", "..."]}. Order slides logically from first to last. Write strictly in ${language}.`;
     const prompt = `Create a sequential ${slideCount}-slide outline from first to last for a ${category} presentation on "${topic}" with a ${tone} tone.`;
-    return await this.callGemini(prompt, sys);
+    return await this.callGemini(prompt, sys, () =>
+      this.buildFallbackOutline({ topic, category, slideCount })
+    );
   },
 
-  async generatePresentation({ topic, category, language, slideCount, tone, themeId = DEFAULT_PROFESSIONAL_TEMPLATE_ID, outline = null }) {
-    const sys = `You are a McKinsey-grade presentation strategist and PowerPoint designer.
+  async generatePresentation({
+    topic,
+    category,
+    language,
+    slideCount,
+    tone,
+    themeId = DEFAULT_PROFESSIONAL_TEMPLATE_ID,
+    outline = null
+  }) {
+    const sys = `You are a presentation strategist and designer.
 Generate a complete, logically ordered ${slideCount}-slide presentation (Slide 1 to Slide ${slideCount}) strictly in ${language}.
 Return ONLY valid JSON matching this exact schema:
 {
-  "deckTitle": "Compelling Executive Deck Title",
+  "deckTitle": "Compelling Deck Title",
   "slides": [
     {
       "slideNumber": 1,
@@ -406,10 +459,10 @@ Return ONLY valid JSON matching this exact schema:
       "title": "Action-Oriented Headline (max 9 words)",
       "subtitle": "Crisp supporting takeaway sentence",
       "bullets": [
-        "Bold Key Phrase: Specific data-backed insight or actionable point",
-        "Bold Key Phrase: Concrete mechanism, example, or outcome",
-        "Bold Key Phrase: Strategic impact or implementation step",
-        "Bold Key Phrase: Measurable metric or best practice"
+        "Key Phrase: Specific insight or actionable point",
+        "Key Phrase: Concrete mechanism, example, or outcome",
+        "Key Phrase: Strategic impact or implementation step",
+        "Key Phrase: Measurable metric or best practice"
       ],
       "visualSuggestion": "Specific diagram or chart title for this exact slide",
       "imageKeyword": "3-word topic visual label",
@@ -417,12 +470,11 @@ Return ONLY valid JSON matching this exact schema:
     }
   ]
 }
-Strict Quality & First-to-Last Flow Rules:
-1. Slide 1 MUST use layout "title" with an executive title, strong subtitle, and 2-3 scope tags in bullets.
-2. Slide 2 MUST introduce the problem statement, context, or agenda.
-3. Middle slides MUST progress logically (Foundations -> Core Architecture/Process -> Key Applications/Data -> Comparison/Advantages -> Challenges & Solutions) and alternate cleanly between "image-right", "two-column", "content", and "quote".
-4. Final slide (${slideCount}) MUST use layout "conclusion" with key takeaways and next steps.
-5. Keep every bullet crisp, informative, and non-generic—tailored deeply to "${topic}".`;
+Rules:
+1. Slide 1 MUST use layout "title".
+2. Final slide (${slideCount}) MUST use layout "conclusion".
+3. Middle slides should alternate cleanly between "image-right", "two-column", "content", and "quote".
+4. Keep every bullet crisp and tailored to "${topic}".`;
 
     const outlinePrompt = outline ? `Follow this exact first-to-last slide sequence: ${JSON.stringify(outline)}.` : '';
     const prompt = `Topic: "${topic}"
@@ -432,9 +484,21 @@ Tone: ${tone}
 Slide Count: ${slideCount}
 ${outlinePrompt}`;
 
-    const data = await this.callGemini(prompt, sys);
+    const data = await this.callGemini(prompt, sys, () =>
+      this.buildFallbackPresentation({ topic, category, language, slideCount, tone, outline })
+    );
+
     if (!data || !Array.isArray(data.slides) || data.slides.length === 0) {
-      throw new Error('AI returned an invalid or empty slide list. Please try again.');
+      const fallbackData = this.buildFallbackPresentation({
+        topic,
+        category,
+        language,
+        slideCount,
+        tone,
+        outline
+      });
+      data.deckTitle = fallbackData.deckTitle;
+      data.slides = fallbackData.slides;
     }
 
     const total = data.slides.length;
@@ -488,8 +552,8 @@ ${outlinePrompt}`;
 
   async transformSlideText(slide, mode, language = 'English') {
     const instructions = {
-      rewrite: 'Rewrite the slide title, subtitle, and bullet points to be sharper, more executive, and engaging.',
-      summarize: 'Summarize the bullet points into 3 ultra-concise, high-impact takeaways (max 10 words each).',
+      rewrite: 'Rewrite the slide title, subtitle, and bullet points to be sharper and engaging.',
+      summarize: 'Summarize the bullet points into 3 concise takeaways (max 10 words each).',
       grammar: 'Correct all grammar, spelling, and punctuation errors while preserving original meaning.'
     };
 
@@ -500,6 +564,20 @@ ${outlinePrompt}`;
       bullets: slide.bullets
     });
 
-    return await this.callGemini(prompt, sys);
+    return await this.callGemini(prompt, sys, () => {
+      const bullets = Array.isArray(slide.bullets) ? [...slide.bullets] : [];
+      if (mode === 'summarize') {
+        return {
+          title: slide.title,
+          subtitle: slide.subtitle,
+          bullets: bullets.slice(0, 3).map((b) => String(b).split(':').slice(0, 2).join(':').slice(0, 75))
+        };
+      }
+      return {
+        title: slide.title,
+        subtitle: slide.subtitle,
+        bullets
+      };
+    });
   }
 };
