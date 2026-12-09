@@ -9,8 +9,19 @@ const SlideEditor = {
   },
 
   reindexSlides() {
+    if (!Array.isArray(this.state.slides) || this.state.slides.length === 0) {
+      this.state.currentIndex = 0;
+      return;
+    }
+    this.state.currentIndex = Math.max(
+      0,
+      Math.min(this.state.currentIndex, this.state.slides.length - 1)
+    );
     this.state.slides.forEach((slide, index) => {
       slide.slideNumber = index + 1;
+      if (!Array.isArray(slide.bullets)) {
+        slide.bullets = [];
+      }
     });
   },
 
@@ -29,7 +40,7 @@ const SlideEditor = {
         visualSuggestion: 'Executive cover slide',
         imageKeyword: 'enterprise ai strategy',
         imageUrl: '',
-        speakerNotes: 'Welcome everyone. Today we examine how generative AI transforms enterprise workflows.',
+        speakerNotes: 'Welcome everyone. Today we examine how AI transforms enterprise workflows.',
         customBg: null,
         customAccent: null
       },
@@ -105,7 +116,13 @@ const SlideEditor = {
     this.state.deckTitle = deckData.deckTitle || 'Untitled Presentation';
     this.state.language = deckData.language || 'English';
     this.state.themeId = deckData.themeId || this.state.themeId;
-    this.state.slides = Array.isArray(deckData.slides) ? deckData.slides : [];
+    this.state.slides = Array.isArray(deckData.slides) && deckData.slides.length
+      ? deckData.slides
+      : [];
+    if (!this.state.slides.length) {
+      this.initDefaultDeck();
+      return;
+    }
     this.state.currentIndex = 0;
     this.reindexSlides();
     this.renderAll();
@@ -113,6 +130,7 @@ const SlideEditor = {
   },
 
   getCurrentSlide() {
+    this.reindexSlides();
     return this.state.slides[this.state.currentIndex];
   },
 
@@ -129,6 +147,9 @@ const SlideEditor = {
 
   renderAll() {
     this.reindexSlides();
+    const slide = this.getCurrentSlide();
+    if (!slide) return;
+
     document.getElementById('deckTitleInput').value = this.state.deckTitle;
     document.getElementById('editorThemeSelect').value = this.state.themeId;
     document.getElementById('editorFontSelect').value = this.state.fontFamily;
@@ -137,14 +158,16 @@ const SlideEditor = {
       `Slide ${this.state.currentIndex + 1} of ${this.state.slides.length}`;
 
     this.renderThumbnails();
-    this.renderCanvas(document.getElementById('liveSlideCanvas'), this.getCurrentSlide(), true);
+    this.renderCanvas(document.getElementById('liveSlideCanvas'), slide, true);
     this.syncPropertiesPanel();
   },
 
   renderThumbnails() {
     this.reindexSlides();
     const list = document.getElementById('slideThumbnailsList');
+    if (!list) return;
     list.innerHTML = '';
+
     this.state.slides.forEach((slide, idx) => {
       const div = document.createElement('div');
       div.className = `slide-thumb ${idx === this.state.currentIndex ? 'active' : ''}`;
@@ -168,13 +191,14 @@ const SlideEditor = {
     const theme = getThemeById(this.state.themeId);
     const bg = slide.customBg || `linear-gradient(135deg, ${theme.bg} 0%, ${theme.bg2} 100%)`;
     const accent = slide.customAccent || theme.accent;
+    const bullets = Array.isArray(slide.bullets) ? slide.bullets : [];
 
     container.style.background = bg;
     container.style.color = theme.text;
     container.style.fontFamily = `'${this.state.fontFamily}', 'Noto Sans Devanagari', 'Noto Sans Oriya', sans-serif`;
 
-    const bulletsHtml = (slide.bullets || [])
-      .map(b => `<li>${this.formatBulletHtml(b, accent)}</li>`)
+    const bulletsHtml = bullets
+      .map((b) => `<li>${this.formatBulletHtml(b, accent)}</li>`)
       .join('');
 
     let bodyHtml = '';
@@ -189,14 +213,14 @@ const SlideEditor = {
           <div class="mx-auto mb-3" style="width:72px; height:4px; border-radius:4px; background:${accent};"></div>
           <p class="lead opacity-75 mb-4 mx-auto" style="max-width:78%;" ${editable ? 'contenteditable="true" data-field="subtitle"' : ''}>${this.escapeHtml(slide.subtitle)}</p>
           <div class="d-flex justify-content-center gap-2 flex-wrap">
-            ${(slide.bullets || []).map(b => `<span class="badge px-3 py-2" style="background:${accent}20; color:${theme.text}; border:1px solid ${accent}66;">${this.escapeHtml(b)}</span>`).join('')}
+            ${bullets.map((b) => `<span class="badge px-3 py-2" style="background:${accent}20; color:${theme.text}; border:1px solid ${accent}66;">${this.escapeHtml(b)}</span>`).join('')}
           </div>
         </div>
       `;
     } else if (slide.layout === 'two-column') {
-      const mid = Math.ceil((slide.bullets || []).length / 2);
-      const col1 = slide.bullets.slice(0, mid).map(b => `<li>${this.formatBulletHtml(b, accent)}</li>`).join('');
-      const col2 = slide.bullets.slice(mid).map(b => `<li>${this.formatBulletHtml(b, accent)}</li>`).join('');
+      const mid = Math.ceil(bullets.length / 2);
+      const col1 = bullets.slice(0, mid).map((b) => `<li>${this.formatBulletHtml(b, accent)}</li>`).join('');
+      const col2 = bullets.slice(mid).map((b) => `<li>${this.formatBulletHtml(b, accent)}</li>`).join('');
       bodyHtml = `
         <div>
           <div class="slide-tag mb-1" style="color:${accent}">${this.escapeHtml(slide.tag)}</div>
@@ -217,14 +241,16 @@ const SlideEditor = {
         </div>
       `;
     } else if (slide.layout === 'image-right') {
-      const imgSrc = slide.imageUrl || AIService.generateTopicVisualDataUrl({
-        topic: this.state.deckTitle,
-        slideTitle: slide.title,
-        visualSuggestion: slide.visualSuggestion,
-        imageKeyword: slide.imageKeyword,
-        slideIndex: this.state.currentIndex,
-        themeId: this.state.themeId
-      });
+      const imgSrc =
+        slide.imageUrl ||
+        AIService.generateTopicVisualDataUrl({
+          topic: this.state.deckTitle,
+          slideTitle: slide.title,
+          visualSuggestion: slide.visualSuggestion,
+          imageKeyword: slide.imageKeyword,
+          slideIndex: this.state.currentIndex,
+          themeId: this.state.themeId
+        });
       bodyHtml = `
         <div class="row align-items-center h-100 g-4">
           <div class="col-7">
@@ -234,16 +260,17 @@ const SlideEditor = {
             <ul class="slide-bullets mb-0">${bulletsHtml}</ul>
           </div>
           <div class="col-5 text-center">
-            <img src="${imgSrc}" class="slide-image-box shadow-lg" style="border:1px solid ${accent}55;" alt="${this.escapeHtml(slide.title)}" />
+            <img src="${this.escapeHtml(imgSrc)}" class="slide-image-box shadow-lg" style="border:1px solid ${accent}55;" alt="${this.escapeHtml(slide.title)}" />
           </div>
         </div>
       `;
     } else if (slide.layout === 'quote') {
+      const quoteAuthor = slide.subtitle || bullets[0] || '';
       bodyHtml = `
         <div class="my-auto px-4 py-3 rounded-3 border-start border-4" style="background:rgba(255,255,255,0.04); border-color:${accent} !important;">
           <div class="slide-tag mb-2" style="color:${accent}">${this.escapeHtml(slide.tag)}</div>
           <blockquote class="fs-3 fw-bold fst-italic mb-3">"${this.escapeHtml(slide.title)}"</blockquote>
-          <p class="lead opacity-75 mb-0" style="color:${accent};">— ${this.escapeHtml(slide.subtitle || slide.bullets[0] || '')}</p>
+          <p class="lead opacity-75 mb-0" style="color:${accent};">— ${this.escapeHtml(quoteAuthor)}</p>
         </div>
       `;
     } else {
@@ -264,12 +291,12 @@ const SlideEditor = {
       ${bodyHtml}
       <div class="d-flex justify-content-between align-items-center pt-2 opacity-60 small" style="font-size:0.72rem; border-top:1px solid rgba(255,255,255,0.08);">
         <span>${this.escapeHtml(this.state.deckTitle)}</span>
-        <span>${this.state.currentIndex + 1} / ${this.state.slides.length}</span>
+        <span>${(slide.slideNumber || this.state.currentIndex + 1)} / ${this.state.slides.length}</span>
       </div>
     `;
 
     if (editable) {
-      container.querySelectorAll('[contenteditable="true"]').forEach(el => {
+      container.querySelectorAll('[contenteditable="true"]').forEach((el) => {
         el.addEventListener('blur', (e) => {
           const field = e.target.dataset.field;
           if (field) {
@@ -286,12 +313,19 @@ const SlideEditor = {
     const slide = this.getCurrentSlide();
     if (!slide) return;
     document.getElementById('slideLayoutSelect').value = slide.layout;
-    document.getElementById('slideTitleInput').value = slide.title;
+    document.getElementById('slideTitleInput').value = slide.title || '';
     document.getElementById('slideSubtitleInput').value = slide.subtitle || '';
     document.getElementById('slideBulletsInput').value = (slide.bullets || []).join('\n');
-    document.getElementById('slideImageUrlInput').value = slide.imageUrl && slide.imageUrl.startsWith('data:')
-      ? '[Generated Topic Visual]'
-      : (slide.imageUrl || '');
+
+    const imgInput = document.getElementById('slideImageUrlInput');
+    if (slide.imageUrl && slide.imageUrl.startsWith('data:')) {
+      imgInput.value = '';
+      imgInput.placeholder = '[Generated / Uploaded Image Active]';
+    } else {
+      imgInput.value = slide.imageUrl || '';
+      imgInput.placeholder = 'https://... or upload below';
+    }
+
     document.getElementById('speakerNotesInput').value = slide.speakerNotes || '';
     document.getElementById('visualSuggestionHint').textContent =
       slide.visualSuggestion ? `AI Visual Cue: ${slide.visualSuggestion}` : '';
@@ -328,9 +362,11 @@ const SlideEditor = {
   },
 
   duplicateSlide() {
-    const clone = JSON.parse(JSON.stringify(this.getCurrentSlide()));
+    const current = this.getCurrentSlide();
+    if (!current) return;
+    const clone = JSON.parse(JSON.stringify(current));
     clone.id = `slide-${Date.now()}`;
-    clone.title += ' (Copy)';
+    clone.title = `${clone.title} (Copy)`;
     const insertAt = this.state.currentIndex + 1;
     this.state.slides.splice(insertAt, 0, clone);
     this.state.currentIndex = insertAt;
@@ -365,7 +401,7 @@ const SlideEditor = {
     this.reindexSlides();
     const saved = JSON.parse(localStorage.getItem('SLIDEFORGE_DECKS') || '[]');
     const deckRecord = {
-      id: this.state.deckTitle.toLowerCase().replace(/\s+/g, '-'),
+      id: `${this.state.deckTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'deck'}-${Date.now()}`,
       deckTitle: this.state.deckTitle,
       language: this.state.language,
       themeId: this.state.themeId,
@@ -374,7 +410,7 @@ const SlideEditor = {
       updatedAt: new Date().toLocaleString()
     };
 
-    const existingIdx = saved.findIndex(d => d.deckTitle === deckRecord.deckTitle);
+    const existingIdx = saved.findIndex((d) => d.deckTitle === deckRecord.deckTitle);
     if (existingIdx >= 0) saved[existingIdx] = deckRecord;
     else saved.unshift(deckRecord);
 
