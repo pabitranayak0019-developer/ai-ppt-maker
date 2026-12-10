@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlideForge AI — Professional AI PowerPoint Generator</title>
+
+  <!-- Google Fonts (Supports English, Devanagari/Hindi, and Odia scripts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Oriya:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS & Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="dark-ui">
+
+  <!-- Top Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark glass-nav sticky-top">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#" data-view="landing">
+        <div class="brand-icon"><i class="bi bi-easel2-fill"></i></div>
+        <span>SlideForge <span class="text-gradient">AI</span></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-1">
+          <li class="nav-item">
+            <button type="button" class="nav-link btn btn-link active" data-view="landing"><i class="bi bi-house me-1"></i> Home</button>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-link btn btn-link" data-view="dashboard"><i class="bi bi-grid-1x2 me-1"></i> Dashboard</button>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-link btn btn-link" data-view="creator"><i class="bi bi-stars me-1"></i> AI Creator</button>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-link btn btn-link" data-view="themes"><i class="bi bi-palette me-1"></i> Themes (22)</button>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-link btn btn-link" data-view="editor"><i class="bi bi-sliders me-1"></i> Studio Editor</button>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-primary btn-sm px-3 fw-semibold" data-view="creator">
+            <i class="bi bi-plus-lg me-1"></i> New Deck
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== 1. LANDING PAGE VIEW ==================== -->
+  <section id="view-landing" class="app-view active">
+    <div class="container py-5">
+      <div class="row align-items-center min-vh-75 g-5">
+        <div class="col-lg-6">
+          <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 mb-3">
+            <i class="bi bi-cpu me-1"></i> Powered by Gemini + PptxGenJS
+          </span>
+          <h1 class="display-4 fw-extrabold lh-sm mb-3">
+            Turn Ideas into <span class="text-gradient">Executive PowerPoints</span> in Seconds.
+          </h1>
+          <p class="lead text-secondary mb-4">
+            Generate 5 to 50 structured, editable 16:9 widescreen slides with visuals in <strong>English, Hindi (हिन्दी), and Odia (ଓଡ଼ିଆ)</strong> with speaker notes, custom layouts, and instant <code>.pptx</code> &amp; <code>.pdf</code> export.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mb-5">
+            <button type="button" class="btn btn-primary btn-lg px-4 py-3 fw-bold shadow-lg" data-view="creator">
+              <i class="bi bi-magic me-2"></i> Generate Presentation Free
+            </button>
+            <button type="button" class="btn btn-outline-light btn-lg px-4 py-3" data-view="themes">
+              <i class="bi bi-collection me-2"></i> Explore 22 Themes
+            </button>
+          </div>
+          <div class="row g-3 text-center text-sm-start">
+            <div class="col-4">
+              <h4 class="fw-bold mb-0 text-white">5–50</h4>
+              <small class="text-secondary">Dynamic Slides</small>
+            </div>
+            <div class="col-4">
+              <h4 class="fw-bold mb-0 text-white">22+</h4>
+              <small class="text-secondary">Pro Themes</small>
+            </div>
+            <div class="col-4">
+              <h4 class="fw-bold mb-0 text-white">100%</h4>
+              <small class="text-secondary">Editable .PPTX</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="hero-mockup glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="d-flex gap-2">
+                <span class="dot bg-danger"></span>
+                <span class="dot bg-warning"></span>
+                <span class="dot bg-success"></span>
+              </div>
+              <span class="badge bg-dark border border-secondary">16:9 Widescreen Preview</span>
+            </div>
+            <div class="mockup-slide p-4 rounded-3">
+              <span class="badge bg-info text-dark mb-2">TECHNOLOGY • 12 SLIDES</span>
+              <h3 class="fw-bold text-white mb-3">Next-Gen Quantum Computing Architecture</h3>
+              <ul class="text-light opacity-75 small mb-4">
+                <li>Fault-tolerant logical qubits &amp; error correction milestones</li>
+                <li>Hybrid cloud quantum-classical orchestration pipelines</li>
+                <li>Post-quantum cryptography readiness roadmap for enterprises</li>
+              </ul>
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary">
+                <small class="text-info"><i class="bi bi-mic me-1"></i> Auto-generated Speaker Notes included</small>
+                <span class="btn btn-sm btn-success disabled"><i class="bi bi-file-earmark-ppt"></i> Ready to Export</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="row g-4 mt-5 pt-4">
+        <div class="col-md-4">
+          <div class="glass-card p-4 h-100">
+            <div class="feature-icon mb-3"><i class="bi bi-translate"></i></div>
+            <h5>Multilingual AI Engine</h5>
+            <p class="text-secondary small mb-0">Generate authentic presentations natively in English, Hindi (हिन्दी), and Odia (ଓଡ଼ିଆ) with proper script rendering.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="glass-card p-4 h-100">
+            <div class="feature-icon mb-3"><i class="bi bi-pencil-square"></i></div>
+            <h5>Full Studio Editor &amp; AI Rewrite</h5>
+            <p class="text-secondary small mb-0">Edit titles, bullets, layouts, images, fonts, and speaker notes live. Rewrite, summarize, or fix grammar with one click.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="glass-card p-4 h-100">
+            <div class="feature-icon mb-3"><i class="bi bi-filetype-pptx"></i></div>
+            <h5>Native .PPTX &amp; .PDF Export</h5>
+            <p class="text-secondary small mb-0">Exports true editable PowerPoint objects (not flattened screenshots) using PptxGenJS plus high-res PDF handouts.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. DASHBOARD VIEW ==================== -->
+  <section id="view-dashboard" class="app-view d-none">
+    <div class="container py-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+          <h2 class="fw-bold mb-1">Presentation Dashboard</h2>
+          <p class="text-secondary mb-0">Manage your locally saved AI decks or start a new presentation.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" id="btnLoadSampleDeck" class="btn btn-outline-info">
+            <i class="bi bi-lightning-charge me-1"></i> Load Demo Deck
+          </button>
+          <button type="button" class="btn btn-primary" data-view="creator">
+            <i class="bi bi-plus-circle me-1"></i> Create New Presentation
+          </button>
+        </div>
+      </div>
+
+      <div id="recentDecksContainer" class="row g-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. AI CREATOR WORKSPACE ==================== -->
+  <section id="view-creator" class="app-view d-none">
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <div class="glass-card p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div>
+                <h2 class="fw-bold mb-1"><i class="bi bi-stars text-primary me-2"></i>AI Presentation Generator</h2>
+                <p class="text-secondary mb-0">Describe your topic or paste detailed notes to generate a complete slide deck with images.</p>
+              </div>
+              <span class="badge bg-primary-subtle text-primary px-3 py-2">16:9 Widescreen</span>
+            </div>
+
+            <form id="aiGeneratorForm">
+              <div class="mb-3">
+                <label class="form-label fw-semibold">What is your presentation about? <span class="text-danger">*</span></label>
+                <textarea id="promptInput" class="form-control form-control-lg dark-input" rows="3" placeholder="Just type a topic, e.g. Artificial Intelligence in Healthcare" required></textarea>
+                <div class="form-text text-secondary">That's all you need. AI decides the structure, number of slides, design theme, visuals and speaker notes.</div>
+              </div>
+
+              <div class="row g-3 align-items-end mb-4">
+                <div class="col-md-5">
+                  <label class="form-label fw-semibold" for="slideCountSelect"><i class="bi bi-collection me-1"></i>Number of slides</label>
+                  <select id="slideCountSelect" class="form-select form-select-lg dark-input">
+                    <option value="auto" selected>Auto (AI decides)</option>
+                    <option value="5">5 slides</option><option value="6">6 slides</option><option value="7">7 slides</option>
+                    <option value="8">8 slides</option><option value="9">9 slides</option><option value="10">10 slides</option>
+                    <option value="12">12 slides</option><option value="15">15 slides</option><option value="20">20 slides</option>
+                    <option value="25">25 slides</option><option value="30">30 slides</option><option value="40">40 slides</option>
+                    <option value="50">50 slides</option>
+                  </select>
+                </div>
+                <div class="col-md-7">
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="autoDownloadToggle" checked>
+                    <label class="form-check-label" for="autoDownloadToggle">Download the .pptx file automatically when it's ready</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-grid mb-3">
+                <button type="submit" id="btnGenerateDeck" class="btn btn-primary btn-lg py-3 fw-bold">
+                  <i class="bi bi-magic me-2"></i>Create Presentation Automatically
+                </button>
+              </div>
+
+              <details class="mt-4">
+                <summary class="text-secondary fw-semibold" style="cursor:pointer;">Advanced options (optional — everything is Auto by default)</summary>
+                <div class="row g-3 mt-1 mb-3">
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">Category</label>
+                    <select id="categorySelect" class="form-select dark-input">
+                      <option value="Auto" selected>Auto</option>
+                      <option value="Educational">Educational</option>
+                      <option value="Business">Business</option>
+                      <option value="Corporate">Corporate</option>
+                      <option value="Technology">Technology</option>
+                      <option value="Research">Research</option>
+                      <option value="Seminar">Seminar</option>
+                      <option value="Project Presentation">Project Presentation</option>
+                      <option value="Marketing">Marketing</option>
+                      <option value="Portfolio">Portfolio</option>
+                      <option value="Training">Training</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">Language</label>
+                    <select id="languageSelect" class="form-select dark-input">
+                      <option value="Auto" selected>Auto-detect</option>
+                      <option value="English">English</option>
+                      <option value="Hindi">Hindi (हिन्दी)</option>
+                      <option value="Odia">Odia (ଓଡ଼ିଆ)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">Audience &amp; Tone</label>
+                    <select id="toneSelect" class="form-select dark-input">
+                      <option value="Professional & Executive">Professional &amp; Executive</option>
+                      <option value="Academic & Research-Focused">Academic &amp; Research-Focused</option>
+                      <option value="Engaging & Persuasive Pitch">Engaging &amp; Persuasive Pitch</option>
+                      <option value="Simple & Beginner-Friendly">Simple &amp; Beginner-Friendly</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">Design Template</label>
+                    <select id="creatorThemeSelect" class="form-select dark-input">
+                      <option value="auto" selected>Auto (AI picks the best match)</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="button" id="btnGenerateOutline" class="btn btn-outline-info">
+                  <i class="bi bi-list-check me-2"></i>Preview Outline First
+                </button>
+              </details>
+            </form>
+
+            <!-- Outline Preview Box -->
+            <div id="outlinePreviewBox" class="mt-4 p-4 rounded-3 bg-dark border border-secondary d-none">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0 text-info"><i class="bi bi-diagram-3 me-2"></i>Generated Presentation Outline</h5>
+                <button type="button" id="btnGenerateFromOutline" class="btn btn-success btn-sm">
+                  <i class="bi bi-check2-circle me-1"></i> Build Slides from This Outline
+                </button>
+              </div>
+              <ol id="outlineList" class="mb-0 text-light small"></ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. THEME GALLERY VIEW ==================== -->
+  <section id="view-themes" class="app-view d-none">
+    <div class="container py-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+          <h2 class="fw-bold mb-1">22 Professional PowerPoint Templates</h2>
+          <p class="text-secondary mb-0">Click any template to apply it immediately to your active presentation.</p>
+        </div>
+        <div class="btn-group flex-wrap" role="group" id="themeFilterGroup">
+          <button type="button" class="btn btn-outline-light active" data-filter="all">All (22)</button>
+          <button type="button" class="btn btn-outline-light" data-filter="Corporate">Corporate</button>
+          <button type="button" class="btn btn-outline-light" data-filter="Modern">Modern</button>
+          <button type="button" class="btn btn-outline-light" data-filter="Dark">Dark</button>
+          <button type="button" class="btn btn-outline-light" data-filter="Minimal">Minimal</button>
+          <button type="button" class="btn btn-outline-light" data-filter="Academic">Academic</button>
+          <button type="button" class="btn btn-outline-light" data-filter="Creative">Creative</button>
+        </div>
+      </div>
+
+      <div id="themeGalleryGrid" class="row g-4">
+        <!-- Populated dynamically via templates.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. STUDIO EDITOR & LIVE PREVIEW VIEW ==================== -->
+  <section id="view-editor" class="app-view d-none">
+    <!-- Editor Toolbar -->
+    <div class="editor-toolbar border-bottom border-secondary px-3 py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <input type="text" id="deckTitleInput" class="form-control form-control-sm dark-input fw-bold" style="width: 240px;" value="Untitled Presentation" />
+        <select id="editorThemeSelect" class="form-select form-select-sm dark-input" style="width: 180px;"></select>
+        <select id="editorFontSelect" class="form-select form-select-sm dark-input" style="width: 150px;">
+          <option value="Inter">Inter (Modern)</option>
+          <option value="Space Grotesk">Space Grotesk</option>
+          <option value="Playfair Display">Playfair Serif</option>
+          <option value="Noto Sans Devanagari">Hindi (Devanagari)</option>
+          <option value="Noto Sans Oriya">Odia (ଓଡ଼ିଆ)</option>
+        </select>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="btn-group btn-group-sm">
+          <button type="button" id="btnAiRewrite" class="btn btn-outline-info" title="AI Rewrite Current Slide"><i class="bi bi-stars me-1"></i>Rewrite</button>
+          <button type="button" id="btnAiSummarize" class="btn btn-outline-info" title="AI Summarize Bullets"><i class="bi bi-compress me-1"></i>Summarize</button>
+          <button type="button" id="btnAiGrammar" class="btn btn-outline-info" title="Fix Grammar & Polish"><i class="bi bi-spellcheck me-1"></i>Fix Grammar</button>
+        </div>
+
+        <button type="button" id="btnPresentMode" class="btn btn-outline-light btn-sm"><i class="bi bi-play-fill me-1"></i>Present</button>
+        <button type="button" id="btnSaveDeck" class="btn btn-outline-success btn-sm"><i class="bi bi-cloud-check me-1"></i>Save</button>
+        <button type="button" id="btnExportPdf" class="btn btn-danger btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
+        <button type="button" id="btnExportPptx" class="btn btn-primary btn-sm fw-bold"><i class="bi bi-file-earmark-ppt me-1"></i>Download .PPTX</button>
+      </div>
+    </div>
+
+    <!-- Main 3-Pane Studio Workspace -->
+    <div class="container-fluid editor-workspace">
+      <div class="row h-100 g-0">
+        <!-- Left Sidebar: Slide Thumbnails -->
+        <div class="col-lg-2 col-md-3 border-end border-secondary p-2 slide-sidebar">
+          <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+            <small class="fw-bold text-uppercase text-secondary">Slides (<span id="totalSlidesCount">0</span>)</small>
+            <button type="button" id="btnAddSlide" class="btn btn-primary btn-sm py-0 px-2" title="Add New Slide"><i class="bi bi-plus-lg"></i></button>
+          </div>
+          <div id="slideThumbnailsList" class="d-flex flex-column gap-2">
+            <!-- Slide Thumbnails rendered here -->
+          </div>
+        </div>
+
+        <!-- Center Stage: Live 16:9 Slide Canvas -->
+        <div class="col-lg-7 col-md-9 p-3 p-md-4 d-flex flex-column align-items-center justify-content-between stage-area">
+          <div class="w-100 d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-dark border border-secondary" id="currentSlideIndicator">Slide 1 of 1</span>
+            <div class="btn-group btn-group-sm">
+              <button type="button" id="btnMoveSlideUp" class="btn btn-outline-secondary" title="Move Up"><i class="bi bi-arrow-up"></i></button>
+              <button type="button" id="btnMoveSlideDown" class="btn btn-outline-secondary" title="Move Down"><i class="bi bi-arrow-down"></i></button>
+              <button type="button" id="btnDuplicateSlide" class="btn btn-outline-secondary" title="Duplicate"><i class="bi bi-copy"></i></button>
+              <button type="button" id="btnDeleteSlide" class="btn btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </div>
+          </div>
+
+          <!-- 16:9 Live Preview Canvas -->
+          <div class="canvas-wrapper w-100">
+            <div id="liveSlideCanvas" class="slide-canvas-16-9 shadow-lg">
+              <!-- Live editable slide content rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Speaker Notes Panel -->
+          <div class="w-100 mt-3">
+            <label class="form-label small fw-bold text-secondary mb-1"><i class="bi bi-mic me-1"></i>Speaker Notes (Included in .PPTX)</label>
+            <textarea id="speakerNotesInput" class="form-control form-control-sm dark-input" rows="2" placeholder="Enter speaker notes for this slide..."></textarea>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Element & Layout Properties -->
+        <div class="col-lg-3 border-start border-secondary p-3 properties-sidebar">
+          <h6 class="fw-bold text-uppercase text-secondary mb-3"><i class="bi bi-sliders2 me-1"></i>Slide Properties</h6>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Slide Layout</label>
+            <select id="slideLayoutSelect" class="form-select form-select-sm dark-input">
+              <option value="title">Title Cover Slide</option>
+              <option value="content">Title + Bullet Points</option>
+              <option value="two-column">Two-Column Comparison</option>
+              <option value="image-right">Content Left + Image Right</option>
+              <option value="quote">Key Stat / Highlight Quote</option>
+              <option value="conclusion">Conclusion / Thank You</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Slide Title</label>
+            <input type="text" id="slideTitleInput" class="form-control form-control-sm dark-input" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Subtitle / Section Tag</label>
+            <input type="text" id="slideSubtitleInput" class="form-control form-control-sm dark-input" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold d-flex justify-content-between">
+              <span>Bullet Points (One per line)</span>
+            </label>
+            <textarea id="slideBulletsInput" class="form-control form-control-sm dark-input" rows="5"></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Visual Suggestion / Image URL</label>
+            <div class="input-group input-group-sm mb-2">
+              <input type="text" id="slideImageUrlInput" class="form-control dark-input" placeholder="https://... or upload below" />
+              <button id="btnAutoImage" class="btn btn-outline-info" type="button" title="Fetch Relevant Visual"><i class="bi bi-image"></i></button>
+            </div>
+            <input type="file" id="slideImageUpload" class="form-control form-control-sm dark-input" accept="image/*" />
+            <small id="visualSuggestionHint" class="text-info d-block mt-1 fst-italic"></small>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Custom BG</label>
+              <input type="color" id="slideBgColorPicker" class="form-control form-control-color w-100 dark-input" value="#0f172a">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Accent Color</label>
+              <input type="color" id="slideAccentColorPicker" class="form-control form-control-color w-100 dark-input" value="#38bdf8">
+            </div>
+          </div>
+          <button type="button" id="btnResetSlideColors" class="btn btn-outline-secondary btn-sm w-100">Reset to Theme Colors</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FULL-SCREEN PRESENTATION MODAL ==================== -->
+  <div id="fullscreenPresenter" class="fullscreen-presenter d-none">
+    <div class="presenter-controls">
+      <span id="presenterCounter" class="badge bg-dark">1 / 10</span>
+      <button type="button" id="btnPrevPresent" class="btn btn-sm btn-light"><i class="bi bi-chevron-left"></i></button>
+      <button type="button" id="btnNextPresent" class="btn btn-sm btn-light"><i class="bi bi-chevron-right"></i></button>
+      <button type="button" id="btnExitPresent" class="btn btn-sm btn-danger"><i class="bi bi-x-lg"></i> Exit (ESC)</button>
+    </div>
+    <div id="presenterCanvas" class="presenter-slide-stage"></div>
+  </div>
+
+  <!-- ==================== LOADING OVERLAY ==================== -->
+  <div id="loadingOverlay" class="loading-overlay d-none">
+    <div class="text-center p-4 glass-card">
+      <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+      <h5 id="loadingTitle" class="fw-bold mb-1">Synthesizing Presentation with Gemini AI...</h5>
+      <p id="loadingSubtitle" class="text-secondary small mb-0">Structuring slides, visuals, and speaker notes</p>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+  <!-- Libraries: Bootstrap 5, PptxGenJS, jsPDF, html2canvas -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- App Modules (Load in exact dependency order) -->
+  <script src="js/templates.js"></script>
+  <script src="js/ai-service.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

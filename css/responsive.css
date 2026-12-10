@@ -1,0 +1,59 @@
+@media (max-width: 991.98px) {
+  .editor-workspace {
+    height: auto;
+    min-height: auto;
+  }
+
+  .slide-sidebar,
+  .stage-area,
+  .properties-sidebar {
+    height: auto;
+    overflow: visible;
+  }
+
+  .slide-sidebar {
+    max-height: 220px;
+    overflow-y: auto;
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .properties-sidebar {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .canvas-wrapper {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .display-4 {
+    font-size: 2rem;
+  }
+
+  .slide-sidebar {
+    max-height: 170px;
+  }
+
+  .slide-canvas-16-9 {
+    padding: 3.5% 4.5%;
+    border-radius: 8px;
+  }
+
+  .slide-canvas-16-9 .slide-heading {
+    font-size: 1.15rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .slide-canvas-16-9 .slide-bullets {
+    font-size: 0.78rem;
+    line-height: 1.4;
+    padding-left: 1rem;
+  }
+
+  .slide-image-box {
+    max-height: 160px;
+  }
+}
